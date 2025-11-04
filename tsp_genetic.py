@@ -15,21 +15,21 @@ np.random.seed(42)
 num_cities = 15
 cities = np.random.rand(num_cities, 2)  # tạo mảng random 15 * 2 (0,1)
 city_names = [f'TP_{i}' for i in range(num_cities)]
-
-# TÍNH MA TRẬN KHOẢNG CÁCH
+ 
+# TÍNH MA TRẬN KHOẢNG CÁCH O(n²)
 dist_matrix = np.zeros((num_cities, num_cities))  
 for i in range(num_cities):
     for j in range(num_cities):
         dist_matrix[i][j] = np.sqrt((cities[i][0]-cities[j][0])**2 + (cities[i][1]-cities[j][1])**2)  #√((x₂-x₁)² + (y₂-y₁)²)
 
-# Tính khoảng cách lộ trình
+# Tính khoảng cách lộ trình O(n)
 def calculate_distance(route):
     total_dist = 0
     for i in range(len(route)):
         total_dist += dist_matrix[route[i-1]][route[i]]
     return total_dist
 
-# Khởi tạo quần thể
+# Khởi tạo quần thể O(pop_size × n log n)
 def initialize_population(pop_size):
     population = []
     for _ in range(pop_size):
@@ -38,7 +38,7 @@ def initialize_population(pop_size):
         population.append(individual)
     return population
 
-#lai ghép
+#lai ghép  O(n²) trong trường hợp xấu nhất
 def crossover(parent1, parent2):
     size = len(parent1)
     start, end = sorted(random.sample(range(size), 2))
@@ -53,7 +53,7 @@ def crossover(parent1, parent2):
             pointer += 1
     return child
 
-#đột biến
+#đột biến O(pop_size × n²)
 def mutate(individual, mutation_rate=0.1):
     if random.random() < mutation_rate:
         i, j = random.sample(range(len(individual)), 2)
@@ -120,7 +120,7 @@ def run_one_generation():
     fitness = []
     distances = []
     for ind in population:
-        dist = calculate_distance(ind)
+        dist = calculate_distance(ind)  #tính khoảng cách lộ trình
         distances.append(dist)
         fitness.append(1/dist) #khoảng cách ngắn
     
@@ -162,9 +162,9 @@ def run_one_generation():
         winner2_idx = max(tournament2, key=lambda x: fitness[x])
         parent2 = population[winner2_idx]
         
-        # Crossover và mutation
+        # Crossover và mutation tạo quần thể
         child = crossover(parent1, parent2)
-        child = mutate(child, mutation_rate=0.1)
+        child = mutate(child, mutation_rate=0.1) #đột biến
         new_population.append(child)
     
     population = new_population
@@ -237,4 +237,6 @@ plt.show()
 # IN KẾT QUẢ CUỐI CÙNG KHI ĐÓNG CỬA SỐ
 print(f"\n KẾT THÚC!")
 print(f"Kết quả tốt nhất: {best_distance:.4f}")
+print("")
+
 print(f" Số thế hệ đã chạy: {current_generation}")
